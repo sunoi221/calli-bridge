@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "calli-bridge"
+version = "0.1.0"
+description = "Example adapters that bridge calli phone audio to Telegram and Discord voice calls"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "calli contributors" }]
+dependencies = [
+    "websockets>=12",
+]
+
+[project.urls]
+Repository = "https://github.com/sunoi221/calli-bridge"
+Upstream = "https://github.com/sunoi221/calli"
+
+[project.optional-dependencies]
+telegram = [
+    "py-tgcalls[telethon]>=3.0",
+    "telethon>=1.36",
+]
+discord = [
+    "discord.py[voice]>=2.5",
+    "discord-ext-voice-recv>=0.5",
+    # discord.py 2.7.x is written against davey 0.1.x. davey 0.2 requires
+    # explicit prepare/execute_transition calls that discord.py never makes, so
+    # the DAVE session never becomes ready and Discord drops the bot's audio.
+    "davey>=0.1.7,<0.2",
+]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+]
+
+[project.scripts]
+calli-bridge = "calli_bridge.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/calli_bridge"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
