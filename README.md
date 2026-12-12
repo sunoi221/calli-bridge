@@ -3,10 +3,10 @@
 **English** | [日本語](README.ja.md)
 
 A minimal **example adapter** that relays [`calli`](https://github.com/sunoi221/calli)
-phone audio into **Telegram / Discord voice calls**.
+calli's call audio into **Telegram / Discord voice calls**.
 
 It is separate from calli itself. It does not depend on calli's crates or
-internal protocol; it only uses the WebSocket published by `phone audio`
+internal protocol; it only uses the WebSocket published by `calli audio`
 (16 kHz mono PCM). It is also a test of whether calli's CLI / API is genuinely
 reusable from other languages and separate projects.
 
@@ -22,7 +22,7 @@ reusable from other languages and separate projects.
 Telegram call (user account / MTProto)
         │  PyTgCalls
         ▼
-   calli-bridge  ◀── WebSocket ──▶  phone audio  ── pw-cat ── HFP SCO
+   calli-bridge  ◀── WebSocket ──▶  calli audio  ── pw-cat ── HFP SCO
         ▲
         │  discord.py + voice-recv
 Discord call (bot)
@@ -38,25 +38,25 @@ Discord call (bot)
 - `probe` / `loopback` let you check the calli side without a chat account
 
 Start **either** Telegram or Discord (using both at once would require two
-clients on the same calli audio stream, which the current `phone audio` does not
+clients on the same calli audio stream, which the current `calli audio` does not
 support; it allows one client).
 
 ## Phone control from chat
 
 `calli-bridge telegram` / `calli-bridge discord` can control the phone through
-calli's control socket (the same `phoned.sock` as the `phone` CLI; see calli's
+calli's control socket (the same `phoned.sock` as the `calli` CLI; see calli's
 `docs/protocol.md`), in addition to relaying audio.
 
 | Command | Action | calli equivalent |
 |---|---|---|
-| `/call <number>` | place a call (`/dial` also works) | `phone dial <number> --yes` |
-| `/answer` | answer an incoming call | `phone answer` |
-| `/reject` | reject a ringing call | `phone hangup` while ringing |
-| `/hangup` | end a dialing or active call | `phone hangup` |
-| `/status` | calli and call state | `phone status` |
+| `/call <number>` | place a call (`/dial` also works) | `calli dial <number> --yes` |
+| `/answer` | answer an incoming call | `calli answer` |
+| `/reject` | reject a ringing call | `calli hangup` while ringing |
+| `/hangup` | end a dialing or active call | `calli hangup` |
+| `/status` | calli and call state | `calli status` |
 | `/help` | command list | |
 
-Example notifications (built from `phone watch` events):
+Example notifications (built from `calli watch` events):
 
 ```text
 📞 Incoming: +819012345678
@@ -76,10 +76,10 @@ Answer: /answer  Reject: /reject
 
 - calli side
   - `phoned --backend hfp --audio` is running
-  - `phone audio` is running (default `ws://127.0.0.1:8765/ws`)
+  - `calli audio` is running (default `ws://127.0.0.1:8765/ws`)
   - PCM flows once the call is `active`
   - calli protects `/ws` with a per-start token. Append `?token=<token>` to
-    `CALLI_AUDIO_URL` / `--calli-url`, or start `phone audio --token <token>`
+    `CALLI_AUDIO_URL` / `--calli-url`, or start `calli audio --token <token>`
     and use that value
 - this project
   - Python 3.11 or newer
@@ -128,7 +128,7 @@ cargo build --release
 ./target/release/phoned --backend hfp --audio
 
 # terminal 2
-./target/release/phone audio
+./target/release/calli audio
 ```
 
 Check connectivity from calli-bridge:
@@ -192,7 +192,7 @@ two-step verification. Login data is stored in `calli-bridge.session`
 After startup, dial or answer on the calli side:
 
 ```sh
-./target/release/phone dial +819012345678 --yes
+./target/release/calli dial +819012345678 --yes
 ```
 
 If `calli-bridge` logs `telegram ready` and frame counts, audio is being
@@ -251,7 +251,7 @@ channel's chat (`DISCORD_TEXT_CHANNEL_ID` changes this). Receiving uses
 
 | Segment | Format |
 |---|---|
-| calli `phone audio` ↔ this adapter | 16 kHz mono s16le, 20 ms = 320 samples = 640 bytes |
+| `calli audio` ↔ this adapter | 16 kHz mono s16le, 20 ms = 320 samples = 640 bytes |
 | this adapter → Telegram | 48 kHz stereo s16le, 10 ms = 1920 bytes (WebRTC unit) |
 | Telegram → this adapter | 48 kHz stereo s16le (per participant; mixed down to 16 kHz) |
 | this adapter ↔ Discord | 48 kHz stereo s16le, 20 ms = 3840 bytes |
@@ -268,7 +268,7 @@ Opus encoding / decoding is handled by the Telegram and Discord libraries.
 ```text
 src/calli_bridge/
 ├─ cli.py           # probe / loopback / telegram / discord
-├─ calli.py         # phone audio WebSocket client (reconnect, state, chunking)
+├─ calli.py         # calli audio WebSocket client (reconnect, state, chunking)
 ├─ control.py       # phoned control-socket client (dial/answer/hangup/watch)
 ├─ commands.py      # shared chat commands /call /answer /reject /hangup /status and notifications
 ├─ bridge.py        # moves PCM both ways every 20 ms
@@ -291,14 +291,14 @@ interface.
 
 **What worked well**
 
-- Audio through `phone audio`'s WebSocket and control through the documented
+- Audio through `calli audio`'s WebSocket and control through the documented
   control socket (NDJSON) were enough; no calli Rust crates were needed. The
   adapter boundary works for another language and another repository.
 - The fixed 16 kHz mono / 640 bytes / 20 ms format is easy to reason about and
   made frame handling simple.
-- `phone audio` waits until the call is `active`, so the adapter only has to
+- `calli audio` waits until the call is `active`, so the adapter only has to
   stream audio without polling call state.
-- `phone audio --listen` and `CALLI_SOCKET` are separate, which made it easy to
+- `calli audio --listen` and `CALLI_SOCKET` are separate, which made it easy to
   build a fake test environment.
 
 **Nice to have**
@@ -310,7 +310,7 @@ interface.
   only.
 - an option for compressed audio such as Opus. PCM is easy to implement but
   uses a lot of bandwidth on WAN links.
-- specifying the `phone audio` target via environment variable as well as CLI
+- specifying the `calli audio` target via environment variable as well as CLI
   flags (`CALLI_AUDIO_URL`), which is easier to use from containers and systemd.
 
 ## Tests
@@ -324,11 +324,11 @@ audio is in `docs/troubleshooting.md`.
 
 ## Security and limitations
 
-- `phone audio` assumes a token-protected listener bound to `127.0.0.1`. Do not
+- `calli audio` assumes a token-protected listener bound to `127.0.0.1`. Do not
   expose it directly to a LAN. For another machine, use an SSH tunnel.
 - The Telegram session file and the Discord bot token are credentials. Never
   commit or share them. A dedicated Telegram account is recommended.
-- `phone audio` supports one client at a time. Close any browser tab using it.
+- `calli audio` supports one client at a time. Close any browser tab using it.
 - While the call is not `active`, no audio flows (silence is sent to the chat
   side).
 - Anyone who can post in the chat can place calls to real phone numbers with the

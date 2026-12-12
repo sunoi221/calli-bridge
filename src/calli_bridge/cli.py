@@ -37,7 +37,7 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="calli-bridge",
         description=(
-            "Bridge calli phone audio (from `phone audio`) to a Telegram or "
+            "Bridge calli's call audio (from `calli audio`) to a Telegram or "
             "Discord voice call. This is an example adapter, not part of calli."
         ),
     )
@@ -45,7 +45,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--calli-url",
         default=os.environ.get("CALLI_AUDIO_URL", DEFAULT_CALLI_URL),
-        help=f"`phone audio` WebSocket (default: {DEFAULT_CALLI_URL})",
+        help=f"`calli audio` WebSocket (default: {DEFAULT_CALLI_URL})",
     )
     parser.add_argument(
         "--calli-socket",
@@ -61,7 +61,7 @@ def _parser() -> argparse.ArgumentParser:
 
     probe = sub.add_parser(
         "probe",
-        help="connect to `phone audio` and report its status (no chat account)",
+        help="connect to `calli audio` and report its status (no chat account)",
     )
     probe.add_argument(
         "--seconds", type=float, default=5.0, help="how long to listen (default: 5)"
@@ -197,7 +197,7 @@ async def _probe(args: argparse.Namespace) -> int:
     if frames == 0:
         print(
             "hint: audio only flows while a call is active; dial or answer, "
-            "and keep `phone audio` running."
+            "and keep `calli audio` running."
         )
     return 0
 

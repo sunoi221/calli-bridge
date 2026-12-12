@@ -2,7 +2,7 @@
 
 **English** | [日本語](ja/telegram.md)
 
-Relays calli's phone audio into Telegram. Bots cannot join voice calls, so a
+Relays calli's call audio into Telegram. Bots cannot join voice calls, so a
 **user account** (MTProto / Telethon) is used.
 
 ## First: you need two accounts
@@ -32,7 +32,7 @@ driven by a userbot.
 - the bridge account is in the group and allowed to speak (group mode)
 - if no voice chat is running, the bridge starts one (requires permission;
   otherwise start it manually first)
-- on the calli side, `phoned --backend hfp --audio` and `phone audio` are running
+- on the calli side, `phoned --backend hfp --audio` and `calli audio` are running
 
 ## Start
 
@@ -139,9 +139,9 @@ you want it to appear under a group or channel name.
 Dial or answer on the calli side:
 
 ```sh
-./target/release/phone dial +819012345678 --yes
+./target/release/calli dial +819012345678 --yes
 # or
-./target/release/phone answer
+./target/release/calli answer
 ```
 
 When the phone call becomes `active`, the other party's voice flows to Telegram
@@ -196,7 +196,7 @@ Send these messages in the same group's chat.
 
 ## Verification checklist
 
-- [ ] `calli-bridge probe` connects to `phone audio`
+- [ ] `calli-bridge probe` connects to `calli audio`
 - [ ] `calli-bridge loopback` round-trips audio with the phone
 - [ ] the log shows `telegram ready`
 - [ ] `/status` in the group gets a reply

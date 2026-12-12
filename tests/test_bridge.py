@@ -62,7 +62,7 @@ async def test_bridge_pumps_both_directions_and_sends_silence() -> None:
     try:
         await asyncio.wait_for(transport.started.wait(), 1.0)
 
-        # With no calli audio the chat side still gets a steady silent stream.
+        # With no call audio the chat side still gets a steady silent stream.
         first = await asyncio.wait_for(transport.to_chat.get(), 1.0)
         assert first == silence()
 

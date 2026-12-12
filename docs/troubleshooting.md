@@ -10,11 +10,11 @@ uv run calli-bridge -v probe
 
 ## `probe` reports `unavailable`
 
-- check that `phone audio` is running
+- check that `calli audio` is running
 - check `CALLI_AUDIO_URL` (default `ws://127.0.0.1:8765/ws`)
-- if `phone audio` listens on another port, pass a matching `--calli-url`
-- calli's `/ws` requires the token printed by `phone audio`. Append
-  `?token=<token>` to the URL, or start `phone audio --token <token>` and use
+- if `calli audio` listens on another port, pass a matching `--calli-url`
+- calli's `/ws` requires the token printed by `calli audio`. Append
+  `?token=<token>` to the URL, or start `calli audio --token <token>` and use
   that value
 - calli assumes a `127.0.0.1` bind plus an SSH tunnel. Do not expose it directly
   on `0.0.0.0` from another machine
@@ -25,19 +25,19 @@ ss -ltnp | grep 8765
 
 ## Stuck at `status: waiting for an active call`
 
-`phone audio` does not stream PCM until the call is `active`.
+`calli audio` does not stream PCM until the call is `active`.
 
 ```sh
-./target/release/phone status
-./target/release/phone dial +819012345678 --yes
-# or answer an incoming call with phone answer
+./target/release/calli status
+./target/release/calli dial +819012345678 --yes
+# or answer an incoming call with calli answer
 ```
 
-`phone watch` shows the state.
+`calli watch` shows the state.
 
 ## `busy: another audio client is already connected`
 
-`phone audio` supports one client. Close the browser tab or the other
+`calli audio` supports one client. Close the browser tab or the other
 `calli-bridge` and reconnect.
 
 ## No audio reaches the phone / the other party is inaudible
@@ -51,21 +51,21 @@ chat->phone 180 frames (peak -30 dBFS); telegram: account speaking allowed, ...
 
 | Log | Meaning |
 |---|---|
-| `calli=busy: ...` / `this bridge receives NO phone audio` | another client (a browser tab, including one opened through VS Code port forwarding) is using `phone audio` |
-| `phone->chat 0 frames` while in a call | calli is not delivering phone audio (check `phone audio`'s log) |
-| `phone->chat ... (peak silent)` | phone audio is arriving but silent |
+| `calli=busy: ...` / `this bridge receives NO call audio` | another client (a browser tab, including one opened through VS Code port forwarding) is using `calli audio` |
+| `phone->chat 0 frames` while in a call | calli is not delivering calli audio (check `calli audio`'s log) |
+| `phone->chat ... (peak silent)` | call audio is arriving but silent |
 | Telegram `account NOT in the voice chat` / `muted by an admin` | the bridge account is not in the voice chat or cannot speak |
 | Discord `NOT playing` / `SERVER-MUTED` / `SUPPRESSED` | the bot's playback stopped or is muted |
 | Discord `DAVE v1 NOT ready` persists | E2E key exchange has not finished; Discord drops the bot's audio. Check that `davey` is not 0.2 or newer (0.1.x is required) |
 | Telegram `NOT in the call (bridge connection lost)` / `The userbot is not in a call` | the bridge was removed from the voice chat. Almost always caused by joining from the Telegram app with the same account |
-| many `phone->chat ... N dropped` | dropped phone audio. Check the bridge's CPU load |
+| many `phone->chat ... N dropped` | dropped call audio. Check the bridge's CPU load |
 
 Listen on Telegram with an account **separate from the bridge**. Telegram allows
 one connection per account to the same voice chat, so joining from the app with
 the same account kicks the bridge out.
 
 - is the call `active`?
-- does `phone audio` log `bridge started`?
+- does `calli audio` log `bridge started`?
 - does `loopback` round-trip audio with the phone?
 - are the HFP SCO nodes visible? (calli's `docs/network-audio.md`)
 - is the account muted or restricted on Telegram / Discord?
@@ -75,7 +75,7 @@ the same account kicks the bridge out.
 ### "cannot connect to phoned" (`daemon_unavailable`)
 
 - is `phoned --backend hfp --audio` running?
-- does the bridge use the same socket as the `phone` CLI? If you use
+- does the bridge use the same socket as the `calli` CLI? If you use
   `CALLI_SOCKET`, pass the same value to calli-bridge (or use `--calli-socket`)
 
 ### Discord slash commands do not appear
@@ -155,9 +155,9 @@ export CALLI_AUDIO_TOKEN=test-token
 rm -rf /tmp/calli-bridge-e2e && mkdir -p /tmp/calli-bridge-e2e
 
 ./target/debug/phoned --backend mock >/tmp/calli-bridge-phoned.log 2>&1 &
-./target/debug/phone audio --listen 127.0.0.1:18766 >/tmp/calli-bridge-audio.log 2>&1 &
+./target/debug/calli audio --listen 127.0.0.1:18766 >/tmp/calli-bridge-audio.log 2>&1 &
 sleep 1
-./target/debug/phone dial +819012345678 --yes
+./target/debug/calli dial +819012345678 --yes
 sleep 1
 
 # in calli-bridge
@@ -195,5 +195,5 @@ No real account or call is required. The tests check:
 - DAVE receive decryption hook (encrypted, plaintext, silence, missing key)
 - stereo ↔ mono conversion
 - 640-byte frame splitting (keeping the remainder)
-- `phone audio` WebSocket state, receive, send, and reassembly of split frames
+- `calli audio` WebSocket state, receive, send, and reassembly of split frames
 - two-way bridge transfer and silence keep-alive

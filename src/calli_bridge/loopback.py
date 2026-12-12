@@ -1,7 +1,7 @@
 """A transport that needs no chat account.
 
 It sends a sine tone towards the phone and reports what comes back. Use it to
-check the calli side (`phone audio`, HFP audio, dialing) before wiring up
+check the calli side (`calli audio`, HFP audio, dialing) before wiring up
 Telegram or Discord.
 """
 

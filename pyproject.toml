@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "calli-bridge"
 version = "0.1.0"
-description = "Example adapters that bridge calli phone audio to Telegram and Discord voice calls"
+description = "Example adapters that bridge calli's call audio to Telegram and Discord voice calls"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }

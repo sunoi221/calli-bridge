@@ -79,7 +79,7 @@ class Bridge:
             )
 
     async def _phone_to_chat(self) -> None:
-        # Phone audio arrives from `phone audio` in bursts (pw-cat / SCO
+        # Phone audio arrives from `calli audio` in bursts (pw-cat / SCO
         # scheduling), not one frame every 20 ms. A jitter buffer absorbs the
         # bursts and the chat side is fed on a fixed 20 ms cadence; an empty
         # buffer becomes silence so the chat call never stalls.
@@ -142,7 +142,7 @@ class Bridge:
     async def _follow_call(self) -> None:
         """Tell the transport when calli's phone call starts and ends.
 
-        Uses `phone audio`'s status, so it also works with --no-commands.
+        Uses `calli audio`'s status, so it also works with --no-commands.
         """
         active = False
         while True:
@@ -183,8 +183,8 @@ class Bridge:
                 quiet_windows += 1
                 if quiet_windows in (1, 6):
                     log.warning(
-                        "calli reports an active call but sent no phone audio in 5s. "
-                        "Check the `phone audio` log for `bridge started` / "
+                        "calli reports an active call but sent no call audio in 5s. "
+                        "Check the `calli audio` log for `bridge started` / "
                         "`waiting for HFP audio nodes`."
                     )
             else:
