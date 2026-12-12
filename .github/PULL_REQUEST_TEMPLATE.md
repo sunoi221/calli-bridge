@@ -5,7 +5,7 @@
 ## Verification
 
 - [ ] `uv run --extra dev pytest`
-- [ ] `calli-bridge probe` against a running `phone audio`
+- [ ] `calli-bridge probe` against a running `calli audio`
 - [ ] checked with a real Telegram / Discord account (describe below)
 
 What was verified:

@@ -2,7 +2,7 @@
 
 **English** | [日本語](ja/discord.md)
 
-Relays calli's phone audio into a Discord voice channel.
+Relays calli's call audio into a Discord voice channel.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ Relays calli's phone audio into a Discord voice channel.
 - bot permissions: `Connect`, `Speak`, `Send Messages` (for notifications), and
   `Use Voice Activity` if needed
 - invite scopes: `bot` and `applications.commands` (for slash commands)
-- on the calli side, `phoned --backend hfp --audio` and `phone audio` are running
+- on the calli side, `phoned --backend hfp --audio` and `calli audio` are running
 
 ## Preparing the bot
 
@@ -130,7 +130,7 @@ adapter replaces that one packet with silence and keeps receiving.
 
 ## Verification checklist
 
-- [ ] `calli-bridge probe` connects to `phone audio`
+- [ ] `calli-bridge probe` connects to `calli audio`
 - [ ] `calli-bridge loopback` round-trips audio with the phone
 - [ ] the log shows `discord ready` (`DAVE v1` or `off`)
 - [ ] `/status` gets a reply

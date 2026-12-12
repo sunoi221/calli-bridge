@@ -13,7 +13,7 @@ Discord のボイスチャンネルへ、calli の電話音声を中継します
 - ボイスチャンネル ID
 - Bot の権限: `Connect`、`Speak`、`Send Messages`（通知用。必要なら `Use Voice Activity`）
 - 招待時のスコープ: `bot` と `applications.commands`（スラッシュコマンド用）
-- calli 側で `phoned --backend hfp --audio` と `phone audio` が動作している
+- calli 側で `phoned --backend hfp --audio` と `calli audio` が動作している
 
 ## Bot の準備
 
@@ -121,7 +121,7 @@ voice-recv は Opus のデコードに 1 回失敗すると受信スレッドご
 
 ## 確認チェックリスト
 
-- [ ] `calli-bridge probe` で `phone audio` に接続できる
+- [ ] `calli-bridge probe` で `calli audio` に接続できる
 - [ ] `calli-bridge loopback` で電話との音声が往復する
 - [ ] `discord ready` がログに出る（`DAVE v1` か `off`）
 - [ ] `/status` に応答がある

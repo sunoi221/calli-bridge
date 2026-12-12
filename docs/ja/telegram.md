@@ -31,7 +31,7 @@ Telegram では、1 つのアカウントが同じ通話に入れるのは **1 �
 - ブリッジ用アカウントがグループに参加していて、発言できる（グループモード）
 - 音声チャットが動いていなければブリッジが開始します（開始する権限が必要。
   なければ先に手動で開始しておく）
-- calli 側で `phoned --backend hfp --audio` と `phone audio` が動作している
+- calli 側で `phoned --backend hfp --audio` と `calli audio` が動作している
 
 ## 起動
 
@@ -134,9 +134,9 @@ Telegram は名義に関係なく、1 アカウントにつき同じ音声チャ
 calli 側で発信するか、着信に応答します:
 
 ```sh
-./target/release/phone dial +819012345678 --yes
+./target/release/calli dial +819012345678 --yes
 # または
-./target/release/phone answer
+./target/release/calli answer
 ```
 
 電話が `active` になると、Telegram 側に相手の声が流れ、Telegram 側の声が
@@ -186,7 +186,7 @@ calli 側で発信するか、着信に応答します:
 
 ## 確認チェックリスト
 
-- [ ] `calli-bridge probe` で `phone audio` に接続できる
+- [ ] `calli-bridge probe` で `calli audio` に接続できる
 - [ ] `calli-bridge loopback` で電話との音声が往復する
 - [ ] `telegram ready` がログに出る
 - [ ] グループで `/status` を送ると返信がある

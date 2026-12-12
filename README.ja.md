@@ -5,7 +5,7 @@
 calli の電話音声を **Telegram / Discord の通話**へ中継する、最小構成の**応用例**です。
 
 calli 本体とは別プロジェクトです。calli のクレートや内部プロトコルには依存せず、
-`phone audio` が公開している WebSocket（16 kHz mono PCM）だけを使います。
+`calli audio` が公開している WebSocket（16 kHz mono PCM）だけを使います。
 「calli の CLI / API が他言語・別プロジェクトから汎用的に使えるか」を確かめる
 ための実装でもあります。
 
@@ -20,7 +20,7 @@ calli 本体とは別プロジェクトです。calli のクレートや内部�
 Telegram 通話 (ユーザーアカウント / MTProto)
         │  PyTgCalls
         ▼
-   calli-bridge  ◀── WebSocket ──▶  phone audio  ── pw-cat ── HFP SCO
+   calli-bridge  ◀── WebSocket ──▶  calli audio  ── pw-cat ── HFP SCO
         ▲
         │  discord.py + voice-recv
 Discord 通話 (Bot)
@@ -34,25 +34,25 @@ Discord 通話 (Bot)
 - `probe` / `loopback` で、チャットアカウントなしに calli 側だけを確認可能
 
 Telegram と Discord は**どちらか一方**を選んで起動します（両方同時に使う場合は
-同じ calli 音声に 2 クライアント接続することになるため、現状の `phone audio` では
-できません。`phone audio` は 1 クライアント制限です）。
+同じ calli 音声に 2 クライアント接続することになるため、現状の `calli audio` では
+できません。`calli audio` は 1 クライアント制限です）。
 
 ## チャットからの通話操作
 
 `calli-bridge telegram` / `calli-bridge discord` は、音声の中継に加えて calli の
-制御ソケット（`phone` CLI と同じ `phoned.sock`、calli の `docs/protocol.md`）で
+制御ソケット（`calli` CLI と同じ `phoned.sock`、calli の `docs/protocol.md`）で
 電話を操作できます。
 
 | コマンド | 動作 | calli での相当 |
 |---|---|---|
-| `/call <番号>` | 発信（`/dial` も可） | `phone dial <番号> --yes` |
-| `/answer` | 着信に応答 | `phone answer` |
-| `/reject` | 呼び出し中の着信を拒否 | 着信中の `phone hangup` |
-| `/hangup` | 発信中・通話中の通話を切る | `phone hangup` |
-| `/status` | calli と通話の状態 | `phone status` |
+| `/call <番号>` | 発信（`/dial` も可） | `calli dial <番号> --yes` |
+| `/answer` | 着信に応答 | `calli answer` |
+| `/reject` | 呼び出し中の着信を拒否 | 着信中の `calli hangup` |
+| `/hangup` | 発信中・通話中の通話を切る | `calli hangup` |
+| `/status` | calli と通話の状態 | `calli status` |
 | `/help` | コマンド一覧 | |
 
-通知の例（`phone watch` のイベントから作ります）:
+通知の例（`calli watch` のイベントから作ります）:
 
 ```text
 📞 着信: +819012345678
@@ -72,10 +72,10 @@ Telegram と Discord は**どちらか一方**を選んで起動します（両�
 
 - calli 側
   - `phoned --backend hfp --audio` が動いている
-  - `phone audio` が動いている（既定 `ws://127.0.0.1:8765/ws`）
+  - `calli audio` が動いている（既定 `ws://127.0.0.1:8765/ws`）
   - 電話が `active` になると PCM が流れる
   - calli の `/ws` は起動ごとのトークンで保護されています。`CALLI_AUDIO_URL` /
-    `--calli-url` に `?token=<トークン>` を付けるか、`phone audio --token <トークン>`
+    `--calli-url` に `?token=<トークン>` を付けるか、`calli audio --token <トークン>`
     で固定した値を使ってください
 - このプロジェクト側
   - Python 3.11 以上
@@ -124,7 +124,7 @@ cargo build --release
 ./target/release/phoned --backend hfp --audio
 
 # ターミナル 2
-./target/release/phone audio
+./target/release/calli audio
 ```
 
 calli-bridge 側で疎通確認:
@@ -188,7 +188,7 @@ uv run --extra telegram calli-bridge telegram
 起動後、calli 側で発信または応答します:
 
 ```sh
-./target/release/phone dial +819012345678 --yes
+./target/release/calli dial +819012345678 --yes
 ```
 
 `calli-bridge` のログに `telegram ready` とフレーム数が出れば中継されています。
@@ -246,7 +246,7 @@ Bot がボイスチャンネルに参加し、calli の音声を流します。�
 
 | 区間 | 形式 |
 |---|---|
-| calli `phone audio` ↔ 本アダプタ | 16 kHz mono s16le、20 ms = 320 samples = 640 bytes |
+| `calli audio` ↔ 本アダプタ | 16 kHz mono s16le、20 ms = 320 samples = 640 bytes |
 | 本アダプタ → Telegram | 48 kHz stereo s16le、10 ms = 1920 bytes ずつ（WebRTC の単位） |
 | Telegram → 本アダプタ | 48 kHz stereo s16le（参加者ごと。ミキシングして 16 kHz へ） |
 | 本アダプタ ↔ Discord | 48 kHz stereo s16le、20 ms = 3840 bytes |
@@ -263,7 +263,7 @@ Opus のエンコード / デコードは Telegram・Discord 側のライブラ�
 ```text
 src/calli_bridge/
 ├─ cli.py           # probe / loopback / telegram / discord
-├─ calli.py         # phone audio WebSocket クライアント（再接続・状態・チャンク化）
+├─ calli.py         # calli audio WebSocket クライアント（再接続・状態・チャンク化）
 ├─ control.py       # phoned 制御ソケットのクライアント（dial/answer/hangup/watch）
 ├─ commands.py      # チャット共通の /call /answer /reject /hangup /status と通知
 ├─ bridge.py        # 20 ms 周期で双方向に PCM を流す
@@ -285,14 +285,14 @@ calli の公開インターフェースだけでブリッジを組めること�
 
 **良かった点**
 
-- 音声は `phone audio` の WebSocket、通話操作は文書化された制御ソケット
+- 音声は `calli audio` の WebSocket、通話操作は文書化された制御ソケット
   （NDJSON）だけで完結し、calli の Rust クレートには依存せずに済んだ。
   別言語・別リポジトリのアダプタ境界として十分使える。
 - 16 kHz mono / 640 bytes / 20 ms という形式が固定で分かりやすく、フレーム処理が
   単純になった。
-- `phone audio` は通話が `active` になるまで待つので、アダプタ側で通話状態を
+- `calli audio` は通話が `active` になるまで待つので、アダプタ側で通話状態を
   ポーリングしなくても音声だけを流せばよい。
-- `phone audio --listen` と `CALLI_SOCKET` が分かれていて、テスト用の疑似環境を
+- `calli audio --listen` と `CALLI_SOCKET` が分かれていて、テスト用の疑似環境を
   作りやすかった。
 
 **あると嬉しいもの**
@@ -302,7 +302,7 @@ calli の公開インターフェースだけでブリッジを組めること�
   現状のテキスト状態は人間には分かりやすいが、パースに頼る必要がある。
 - 複数クライアント対応（ブラウザとアダプタの同時接続）。現状は 1 クライアント制限。
 - Opus など圧縮音声の選択肢。PCM は実装が簡単な反面、WAN では帯域を使う。
-- `phone audio` の接続先を CLI 引数だけでなく環境変数でも指定できると、
+- `calli audio` の接続先を CLI 引数だけでなく環境変数でも指定できると、
   コンテナや systemd から扱いやすい（`CALLI_AUDIO_URL` 相当）。
 
 ## テスト
@@ -316,11 +316,11 @@ uv run --extra dev pytest
 
 ## セキュリティと制約
 
-- `phone audio` はトークンで保護された `127.0.0.1` バインドを前提です。LAN に
+- `calli audio` はトークンで保護された `127.0.0.1` バインドを前提です。LAN に
   直接公開しないでください。別マシンから使う場合は SSH トンネルを使います。
 - Telegram のセッションファイルと Discord の Bot トークンは認証情報です。
   コミット・共有しないでください。Telegram は専用アカウントの利用を推奨します。
-- `phone audio` は同時 1 クライアントです。ブラウザで開いている場合は閉じてください。
+- `calli audio` は同時 1 クライアントです。ブラウザで開いている場合は閉じてください。
 - 通話が `active` でない間は音声が流れません（チャット側には無音を送ります）。
 - チャットのコマンドは、そのチャットに投稿できる人なら誰でも実際の電話番号で
   発信できます。必要な場合はチャットの参加者やチャンネル権限で制限してください。

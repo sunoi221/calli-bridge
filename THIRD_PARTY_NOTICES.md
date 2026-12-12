@@ -5,7 +5,7 @@ they are installed separately and used as runtime dependencies.
 
 | Package | License | Use |
 |---|---|---|
-| `websockets` | BSD-3-Clause | WebSocket client for `phone audio` |
+| `websockets` | BSD-3-Clause | WebSocket client for `calli audio` |
 | `telethon` | MIT | Telegram MTProto client |
 | `py-tgcalls` | LGPL-3.0 | Telegram group-call audio |
 | `ntgcalls` | LGPL-3.0 | Native WebRTC/Opus layer used by PyTgCalls |

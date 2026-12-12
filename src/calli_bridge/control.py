@@ -1,9 +1,9 @@
 """Client for calli's control socket (`phoned`, protocol v1).
 
-This is the same documented boundary the `phone` CLI uses (calli's
+This is the same documented boundary the `calli` CLI uses (calli's
 docs/protocol.md): newline-delimited JSON over a Unix socket. The bridge uses
 it only to place, answer and end calls and to watch call state, so chat users
-can drive the phone the way `phone dial/answer/hangup/watch` does.
+can drive the phone the way `calli dial/answer/hangup/watch` does.
 """
 
 from __future__ import annotations

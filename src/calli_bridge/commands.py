@@ -8,11 +8,11 @@ access with the chat's own membership / channel permissions if needed.
 
 | command            | calli equivalent        |
 |--------------------|-------------------------|
-| /call <number>     | phone dial <number> --yes |
-| /answer            | phone answer            |
-| /reject            | phone hangup (while ringing) |
-| /hangup            | phone hangup            |
-| /status            | phone status            |
+| /call <number>     | calli dial <number> --yes |
+| /answer            | calli answer            |
+| /reject            | calli hangup (while ringing) |
+| /hangup            | calli hangup            |
+| /status            | calli status            |
 """
 
 from __future__ import annotations

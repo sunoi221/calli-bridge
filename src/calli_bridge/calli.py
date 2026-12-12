@@ -1,6 +1,6 @@
-"""Client for `phone audio`'s browser WebSocket.
+"""Client for `calli audio`'s browser WebSocket.
 
-`phone audio` is the only calli interface this project uses. It is a public,
+`calli audio` is the only calli interface this project uses. It is a public,
 documented boundary (docs/network-audio.md in calli), so the adapter does not
 depend on calli's crates or control protocol.
 """
@@ -19,7 +19,7 @@ log = logging.getLogger("calli_bridge.calli")
 
 
 class CalliAudio:
-    """Keep a WebSocket open to `phone audio` and exchange PCM frames.
+    """Keep a WebSocket open to `calli audio` and exchange PCM frames.
 
     The server sends a text status first ("waiting for an active call",
     "in call with ..."), then binary 640-byte frames while the call is up.
@@ -63,7 +63,7 @@ class CalliAudio:
             except asyncio.CancelledError:
                 raise
             except Exception as error:  # noqa: BLE001 - keep retrying
-                log.warning("calli audio unavailable: %s", error)
+                log.warning("call audio unavailable: %s", error)
                 self._status = f"unavailable: {error}"
             finally:
                 self._ws = None
@@ -96,13 +96,13 @@ class CalliAudio:
     def _on_status(self, status: str) -> None:
         if status.startswith("busy:"):
             # Repeat (at most once a minute): while another client holds the
-            # slot this bridge gets no phone audio at all, and a single early
+            # slot this bridge gets no call audio at all, and a single early
             # error line is easy to miss.
             now = asyncio.get_running_loop().time()
             if self._busy_logged_at is None or now - self._busy_logged_at > 60:
                 self._busy_logged_at = now
                 log.error(
-                    "%s: this bridge receives NO phone audio. Close the calli "
+                    "%s: this bridge receives NO call audio. Close the calli "
                     "browser page (also tabs opened via VS Code port forwarding) "
                     "or stop the other calli-bridge.",
                     status,

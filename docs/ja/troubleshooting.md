@@ -10,11 +10,11 @@ uv run calli-bridge -v probe
 
 ## `probe` が `unavailable` になる
 
-- `phone audio` が動いているか確認
+- `calli audio` が動いているか確認
 - `CALLI_AUDIO_URL` が正しいか確認（既定 `ws://127.0.0.1:8765/ws`）
-- `phone audio` を別ポートで起動した場合は `--calli-url` を合わせる
-- calli の `/ws` は `phone audio` が表示するトークンが必要です。URL に
-  `?token=<トークン>` を付けるか、`phone audio --token <トークン>` で固定した値を
+- `calli audio` を別ポートで起動した場合は `--calli-url` を合わせる
+- calli の `/ws` は `calli audio` が表示するトークンが必要です。URL に
+  `?token=<トークン>` を付けるか、`calli audio --token <トークン>` で固定した値を
   使ってください
 - calli は `127.0.0.1` バインド + SSH トンネル前提。別マシンから直接
   `0.0.0.0` で公開しない
@@ -25,19 +25,19 @@ ss -ltnp | grep 8765
 
 ## `status: waiting for an active call` のまま
 
-`phone audio` は通話が `active` になるまで PCM を流しません。
+`calli audio` は通話が `active` になるまで PCM を流しません。
 
 ```sh
-./target/release/phone status
-./target/release/phone dial +819012345678 --yes
-# または着信に phone answer
+./target/release/calli status
+./target/release/calli dial +819012345678 --yes
+# または着信に calli answer
 ```
 
-`phone watch` で状態を確認できます。
+`calli watch` で状態を確認できます。
 
 ## `busy: another audio client is already connected`
 
-`phone audio` は同時 1 クライアントです。ブラウザのタブや別の
+`calli audio` は同時 1 クライアントです。ブラウザのタブや別の
 `calli-bridge` を閉じてから再接続してください。
 
 ## 電話側に音が届かない / 電話の声が聞こえない
@@ -51,8 +51,8 @@ chat->phone 180 frames (peak -30 dBFS); telegram: account speaking allowed, ...
 
 | ログ | 意味 |
 |---|---|
-| `calli=busy: ...` / `this bridge receives NO phone audio` | 別のクライアント（ブラウザのタブ。VS Code のポート転送で開いたものも含む）が `phone audio` を使っている |
-| `phone->chat 0 frames` で通話中 | calli から電話音声が来ていない（`phone audio` のログを確認） |
+| `calli=busy: ...` / `this bridge receives NO call audio` | 別のクライアント（ブラウザのタブ。VS Code のポート転送で開いたものも含む）が `calli audio` を使っている |
+| `phone->chat 0 frames` で通話中 | calli から電話音声が来ていない（`calli audio` のログを確認） |
 | `phone->chat ... (peak silent)` | 電話音声が無音で届いている |
 | Telegram `account NOT in the voice chat` / `muted by an admin` | ブリッジのアカウントが音声チャットにいない・発言禁止 |
 | Discord `NOT playing` / `SERVER-MUTED` / `SUPPRESSED` | Bot の再生が止まっている・ミュートされている |
@@ -65,7 +65,7 @@ Telegram は**ブリッジと別のアカウントで聞いてください**。T
 同じアカウントでアプリから参加すると、ブリッジが追い出されます。
 
 - 通話が `active` か
-- `phone audio` のログに `bridge started` が出ているか
+- `calli audio` のログに `bridge started` が出ているか
 - `loopback` で電話との往復ができているか
 - HFP の SCO ノードが見えているか（calli の `docs/network-audio.md`）
 - Telegram / Discord 側でミュート・発言禁止になっていないか
@@ -75,7 +75,7 @@ Telegram は**ブリッジと別のアカウントで聞いてください**。T
 ### 「cannot connect to phoned」（daemon_unavailable）
 
 - `phoned --backend hfp --audio` が動いているか
-- `phone` CLI と同じソケットを見ているか。`CALLI_SOCKET` を使っているなら
+- `calli` CLI と同じソケットを見ているか。`CALLI_SOCKET` を使っているなら
   calli-bridge にも同じ値を渡す（`--calli-socket` でも可）
 
 ### Discord にスラッシュコマンドが出ない
@@ -153,9 +153,9 @@ export CALLI_AUDIO_TOKEN=test-token
 rm -rf /tmp/calli-bridge-e2e && mkdir -p /tmp/calli-bridge-e2e
 
 ./target/debug/phoned --backend mock >/tmp/calli-bridge-phoned.log 2>&1 &
-./target/debug/phone audio --listen 127.0.0.1:18766 >/tmp/calli-bridge-audio.log 2>&1 &
+./target/debug/calli audio --listen 127.0.0.1:18766 >/tmp/calli-bridge-audio.log 2>&1 &
 sleep 1
-./target/debug/phone dial +819012345678 --yes
+./target/debug/calli dial +819012345678 --yes
 sleep 1
 
 # calli-bridge 側で
@@ -192,5 +192,5 @@ uv run --extra dev pytest
 - DAVE 受信復号の差し込み（暗号化・平文・無音・鍵なし）
 - ステレオ ↔ モノラル変換
 - 640 bytes のフレーム分割（端数保持）
-- `phone audio` WebSocket の状態・受信・送信・分割フレームの再構成
+- `calli audio` WebSocket の状態・受信・送信・分割フレームの再構成
 - ブリッジの双方向転送と無音の維持
