@@ -4,7 +4,8 @@
 
 ## Verification
 
-- [ ] `uv run --extra dev pytest`
+<!-- CI runs `pytest` (with all extras) automatically. Describe only what CI cannot check. -->
+
 - [ ] `calli-bridge probe` against a running `calli audio`
 - [ ] checked with a real Telegram / Discord account (describe below)
 
